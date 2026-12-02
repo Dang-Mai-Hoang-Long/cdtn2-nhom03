@@ -88,6 +88,33 @@ Ba dịch vụ `db` (PostgreSQL 16), `api` (backend, tự chạy `migrate` rồi
 
 ## 8. Triển khai thật
 
+### 8.0. Trên VPS Windows Server: chạy một file
+
+VPS Windows thường không chạy được Docker với container Linux, vì cần ảo hóa lồng nhau (nested virtualization) cho WSL2. Vì vậy dự án có sẵn script cài thẳng lên máy:
+
+1. Trỏ bản ghi **A** của tên miền về IP của VPS. Caddy chỉ xin được chứng chỉ HTTPS cho tên miền, không cho IP trần.
+2. Đưa mã nguồn lên VPS (`git clone`, hoặc chép thư mục dự án), ví dụ vào `C:\apps\cdtn2-nhom03`.
+3. Nhấp đúp `trien-khai-windows.bat`. File tự xin quyền Administrator.
+4. Lần đầu, script hỏi tên miền, email, họ tên, số điện thoại và mật khẩu của quản trị viên đầu tiên, và có muốn nạp dữ liệu demo không. Nếu nạp, script bắt nhập một mật khẩu mới để thay `Demo@123` cho mọi tài khoản demo.
+
+Script ([scripts/trien-khai-windows.ps1](../scripts/trien-khai-windows.ps1)) làm theo thứ tự:
+
+- Cài Chocolatey, rồi Node.js LTS, Git, NSSM, Caddy, PostgreSQL 16. Mật khẩu `postgres` sinh ngẫu nhiên.
+- Đặt PostgreSQL `listen_addresses = 'localhost'`; tạo user `nhom03` và CSDL `suachua_prod` với mật khẩu ngẫu nhiên.
+- Tạo `.env` production: `NODE_ENV=production`, `JWT_SECRET` ngẫu nhiên 64 ký tự, `CLIENT_URL=https://<tên miền>`. Nếu đã có `.env` bản phát triển thì đổi tên nó thành `.env.phat-trien.bak`.
+- Chạy `npm ci`, build giao diện, `npm run migrate`, tạo quản trị viên.
+- Chạy backend (`suachua-api`) và Caddy (`suachua-caddy`) thành dịch vụ Windows bằng NSSM: tự chạy khi khởi động máy, tự khởi động lại khi lỗi, nhật ký xoay vòng ở `C:\ProgramData\suachua\logs`.
+- Caddy phục vụ `frontend/dist`, chuyển `/api` sang backend, tự xin và gia hạn chứng chỉ Let's Encrypt, thêm các header HSTS, `nosniff`, `X-Frame-Options`.
+- Tường lửa Windows: mở 80 và 443; chặn 3000, 5173, 5432 từ bên ngoài.
+- Sao lưu `pg_dump` hằng ngày lúc 2 giờ sáng vào `C:\backup\suachua`, giữ 14 ngày.
+
+**Cập nhật mã sau này:** `git pull` rồi chạy lại file `.bat`. Lần chạy lại không hỏi gì, giữ nguyên `.env` và mật khẩu, chỉ cài thư viện, build, migrate và khởi động lại dịch vụ. Cấu hình và mật khẩu `postgres` nằm ở `C:\ProgramData\suachua`, thư mục chỉ Administrators và SYSTEM đọc được.
+
+Lưu ý:
+- Nếu nhà cung cấp VPS có tường lửa riêng trên bảng điều khiển, mở thêm 80 và 443 ở đó.
+- Nên chỉ cho IP của mình vào Remote Desktop (cổng 3389).
+- Script không giới hạn số lần đăng nhập sai (xem mục giới hạn số lần đăng nhập bên dưới).
+
 - **HTTPS (bắt buộc khi có người dùng thật):** backend chỉ nói HTTP; đặt sau reverse proxy kết thúc TLS. Cách đơn giản nhất là Caddy, tự xin và gia hạn chứng chỉ Let's Encrypt cho tên miền công khai. Cấu hình mẫu (đã chạy thử bằng `tls internal` trên máy: `curl.exe -k https://localhost:8443/api/health` trả 200; trên máy chủ thật thay `localhost:8443` bằng tên miền, bỏ dòng `tls internal`):
 
   ```

@@ -1,0 +1,4 @@
+# Script Windows phai dung xuong dong CRLF, ke ca khi clone tren may dat core.autocrlf=false.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
