@@ -101,6 +101,7 @@ frontend/src/
   components/           Thành phần dùng chung
   navigation/, routes/  Định tuyến hash và chặn trang theo vai trò
 docs/                   SRS, backlog, API contract, ERD, kiến trúc, quy ước đặt tên, thay-doi-thiet-ke.md (mọi chỗ khác thiết kế ban đầu)
+trien-khai-windows.bat  Triển khai lên VPS Windows Server bằng một lần chạy (docs/deployment-guide.md mục 8.0)
 ```
 
 ## 5. Kiểm thử
