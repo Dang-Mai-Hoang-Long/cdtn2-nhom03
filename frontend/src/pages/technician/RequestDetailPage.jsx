@@ -87,7 +87,10 @@ export default function TrangChiTietTinKyThuatVien({ thamSo }) {
     <ThongBao loai="thanh-cong">{thongBaoThanhCong}</ThongBao>
     <ThongBao loai="loi">{loi}</ThongBao>
     <div className="hai-cot">
-      <KhungNoiDung tieuDe="Chi tiết tin"><TomTatYeuCau yeuCau={yeuCau} /></KhungNoiDung>
+      <div className="cot-noi-dung">
+        <KhungNoiDung tieuDe="Chi tiết tin"><TomTatYeuCau yeuCau={yeuCau} /></KhungNoiDung>
+        <KhoiDeXuatDaGui yeuCau={yeuCau} dangRut={dangRut} onRut={xuLyRut} />
+      </div>
       <div className="cot-noi-dung">
         <KhungNoiDung tieuDe="Bạn có thể thực hiện?">
           <div className="luoi-truong-nhap">
@@ -98,7 +101,6 @@ export default function TrangChiTietTinKyThuatVien({ thamSo }) {
           <TrangThaiDeXuatCuaToi yeuCau={yeuCau} />
           <Nut maManHinhDich="09" laNutPhu>Quay lại tìm việc</Nut>
         </KhungNoiDung>
-        <KhoiDeXuatDaGui yeuCau={yeuCau} dangRut={dangRut} onRut={xuLyRut} />
         <ThongBao>Số điện thoại của khách hàng chỉ hiển thị cho kỹ thuật viên được chọn.</ThongBao>
       </div>
     </div>
