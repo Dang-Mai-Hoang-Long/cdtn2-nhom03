@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { TieuDeTrang, KhungNoiDung, Nut, NhanTrangThai, ThongBao, DangTai, PhanTrang } from '../../components/Ui.jsx';
+import { TieuDeTrang, KhungNoiDung, Nut, NhanTrangThai, NhanTrangThaiYeuCau, ThongBao, DangTai, PhanTrang } from '../../components/Ui.jsx';
 import { layDanhSachDeXuatCuaToi, rutDeXuat } from '../../api/proposalApi.js';
 import { layDuongDanManHinh } from '../../navigation/screenRoutes.js';
 import { layThongDiepLoi } from '../../api/httpClient.js';
-import { dinhDangThoiGian, dinhDangMaTin, dinhDangTien, NHAN_TRANG_THAI_DE_XUAT, NHAN_TRANG_THAI_YEU_CAU } from '../../utils/dinhDang.js';
+import { dinhDangThoiGian, dinhDangMaTin, dinhDangTien, NHAN_TRANG_THAI_DE_XUAT } from '../../utils/dinhDang.js';
 import { useTrangThaiLuu } from '../../utils/trangThaiLuu.js';
 
 export const KHOA_THONG_BAO_DE_XUAT_CUA_TOI = 'thongBaoDeXuatCuaToi';
@@ -104,8 +104,12 @@ export default function TrangDeXuatCuaToi() {
         </div>
         <p>{deXuat.description}{deXuat.estimatedDuration && ` (dự kiến ${deXuat.estimatedDuration})`}</p>
         <div className="can-deu-hai-ben">
-          <NhanTrangThai sacThai={deXuat.status === 'ACCEPTED' ? 'nhan-dam' : ''}>{NHAN_TRANG_THAI_DE_XUAT[deXuat.status]}</NhanTrangThai>
-          <span>{ghiChuDeXuat(deXuat)} Tin: {NHAN_TRANG_THAI_YEU_CAU[deXuat.request.status]}.</span>
+          <div className="cum-trang-thai-tin">
+            <NhanTrangThai sacThai={deXuat.status === 'ACCEPTED' ? 'nhan-dam' : ''}>{NHAN_TRANG_THAI_DE_XUAT[deXuat.status]}</NhanTrangThai>
+            <span>Tin sửa chữa:</span>
+            <NhanTrangThaiYeuCau trangThai={deXuat.request.status} />
+          </div>
+          <span>{ghiChuDeXuat(deXuat)}</span>
         </div>
         <div className="hang-nut">
           <a className="nut" href={layDuongDanManHinh(manHinhXemTin, { id: deXuat.request.id })}>Xem công việc</a>

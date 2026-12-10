@@ -27,19 +27,19 @@ function TrangThaiDeXuatCuaToi({ yeuCau }) {
   return <ThongBao>Tin không còn ở trạng thái nhận đề xuất.</ThongBao>;
 }
 
-// Đề xuất kỹ thuật viên đã gửi cho tin này; còn chờ thì sửa (US22) hoặc rút (US23) được.
+// Đề xuất kỹ thuật viên đã gửi cho tin này (kể cả đã rút, để tra cứu); còn chờ thì sửa (US22) hoặc rút (US23) được.
 function KhoiDeXuatDaGui({ yeuCau, dangRut, onRut }) {
   const deXuat = yeuCau.myProposal;
-  // Chỉ hiện khi đề xuất còn hiệu lực hoặc đã có kết quả; đã rút rồi thì để người dùng gửi lại.
-  if (!deXuat || !['PENDING', 'ACCEPTED', 'REJECTED'].includes(deXuat.status)) return null;
+  if (!deXuat) return null;
   const choSua = deXuat.status === 'PENDING' && yeuCau.status === 'WAITING_PROPOSAL';
+  const sacThaiNhan = deXuat.status === 'ACCEPTED' ? 'nhan-dam' : deXuat.status === 'WITHDRAWN' ? 'nhan-nhat' : '';
   return <KhungNoiDung tieuDe="Đề xuất của bạn">
     <div className="dau-the-de-xuat">
-      <NhanTrangThai sacThai={deXuat.status === 'ACCEPTED' ? 'nhan-dam' : ''}>{NHAN_TRANG_THAI_DE_XUAT[deXuat.status] ?? deXuat.status}</NhanTrangThai>
+      <NhanTrangThai sacThai={sacThaiNhan}>{NHAN_TRANG_THAI_DE_XUAT[deXuat.status] ?? deXuat.status}</NhanTrangThai>
       <strong className="chi-phi-de-xuat">{dinhDangTien(deXuat.price)}</strong>
     </div>
     <div className="luoi-truong-nhap cach-tren">
-      <div className="truong-nhap-rong"><span className="nhan-mo-ta">Phạm vi công việc</span><p>{deXuat.description}</p></div>
+      <div className="truong-nhap-rong"><span className="nhan-mo-ta">Phạm vi công việc</span><p className="noi-dung-xuong-dong">{deXuat.description}</p></div>
       {deXuat.estimatedDuration && <div className="truong-nhap-rong"><span className="nhan-mo-ta">Thời gian dự kiến</span><strong>{deXuat.estimatedDuration}</strong></div>}
     </div>
     {deXuat.status === 'PENDING' && <div className="hang-nut">

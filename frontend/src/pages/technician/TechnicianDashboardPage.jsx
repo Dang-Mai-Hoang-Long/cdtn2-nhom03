@@ -57,18 +57,20 @@ export default function TrangCongViecDuocChon({ thamSo }) {
     {yeuCau.status === 'COMPLETED' && !yeuCau.hasReviewed && <div className="hang-nut"><Nut maManHinhDich="14" thamSoDich={{ id: yeuCau.id }}>Đánh giá khách hàng</Nut></div>}
     <DanhGiaNhanDuoc danhGia={yeuCau.receivedReview} />
     <div className="hai-cot">
-      <KhungNoiDung tieuDe="Yêu cầu sửa chữa"><TomTatYeuCau yeuCau={yeuCau} /></KhungNoiDung>
       <div className="cot-noi-dung">
+        <KhungNoiDung tieuDe="Yêu cầu sửa chữa"><TomTatYeuCau yeuCau={yeuCau} /></KhungNoiDung>
         {yeuCau.myProposal && <KhungNoiDung tieuDe="Đề xuất của bạn">
           <div className="dau-the-de-xuat">
             <NhanTrangThai sacThai="nhan-dam">Đã chấp nhận</NhanTrangThai>
             <strong className="chi-phi-de-xuat">{dinhDangTien(yeuCau.myProposal.price)}</strong>
           </div>
           <div className="luoi-truong-nhap cach-tren">
-            <div className="truong-nhap-rong"><span className="nhan-mo-ta">Phạm vi công việc</span><p>{yeuCau.myProposal.description}</p></div>
+            <div className="truong-nhap-rong"><span className="nhan-mo-ta">Phạm vi công việc</span><p className="noi-dung-xuong-dong">{yeuCau.myProposal.description}</p></div>
             {yeuCau.myProposal.estimatedDuration && <div className="truong-nhap-rong"><span className="nhan-mo-ta">Thời gian dự kiến</span><strong>{yeuCau.myProposal.estimatedDuration}</strong></div>}
           </div>
         </KhungNoiDung>}
+      </div>
+      <div className="cot-noi-dung">
         <KhungNoiDung tieuDe="Liên hệ khách hàng">
           <NhanTrangThai sacThai="nhan-nhat">Chỉ hiển thị sau khi được chọn</NhanTrangThai>
           <dl className="danh-sach-vai-tro">
