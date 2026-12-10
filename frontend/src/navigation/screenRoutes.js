@@ -49,8 +49,15 @@ export function layDuongDanManHinh(maManHinh, thamSo = {}) {
   return `#/${duongDan}`;
 }
 
-export function chuyenDenManHinh(maManHinh, thamSo) {
-  window.location.hash = layDuongDanManHinh(maManHinh, thamSo);
+// thay = true: thay thế mục lịch sử hiện tại thay vì thêm mới, dùng sau khi gửi biểu mẫu
+// để nút "Quay lại" không mở lại trang vừa gửi. location.replace vẫn kích hoạt hashchange.
+export function chuyenDenManHinh(maManHinh, thamSo, thay = false) {
+  const duongDan = layDuongDanManHinh(maManHinh, thamSo);
+  if (thay && window.location.hash !== duongDan) {
+    window.location.replace(duongDan);
+  } else {
+    window.location.hash = duongDan;
+  }
 }
 
 function soKhopDuongDan(mau, duongDan) {

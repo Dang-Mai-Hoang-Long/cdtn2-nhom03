@@ -4,6 +4,7 @@ import { layDanhSachDeXuatCuaToi, rutDeXuat } from '../../api/proposalApi.js';
 import { layDuongDanManHinh } from '../../navigation/screenRoutes.js';
 import { layThongDiepLoi } from '../../api/httpClient.js';
 import { dinhDangThoiGian, dinhDangMaTin, dinhDangTien, NHAN_TRANG_THAI_DE_XUAT, NHAN_TRANG_THAI_YEU_CAU } from '../../utils/dinhDang.js';
+import { useTrangThaiLuu } from '../../utils/trangThaiLuu.js';
 
 export const KHOA_THONG_BAO_DE_XUAT_CUA_TOI = 'thongBaoDeXuatCuaToi';
 
@@ -43,8 +44,8 @@ function docThongBaoThanhCong() {
 // Màn hình 12: kỹ thuật viên xem các đề xuất mình đã gửi (BR: chỉ quản lý đề xuất của mình).
 // US22: sửa khi đề xuất còn chờ và tin còn nhận đề xuất. US23: rút khi đề xuất chưa được chấp nhận.
 export default function TrangDeXuatCuaToi() {
-  const [boLoc, datBoLoc] = useState('');
-  const [trang, datTrang] = useState(1);
+  const [boLoc, datBoLoc] = useTrangThaiLuu('loc.deXuatCuaToi.trangThai', '');
+  const [trang, datTrang] = useTrangThaiLuu('loc.deXuatCuaToi.trang', 1);
   const [ketQua, datKetQua] = useState(null);
   const [soLuongTheoTrangThai, datSoLuongTheoTrangThai] = useState({});
   const [loi, datLoi] = useState('');

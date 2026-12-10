@@ -23,7 +23,7 @@ export default function TrangGuiDeXuat({ thamSo }) {
     } catch {
       // Bỏ qua.
     }
-    chuyenDenManHinh('10', { id: yeuCau.id });
+    chuyenDenManHinh('10', { id: yeuCau.id }, true);
   }
 
   if (!yeuCau) return <div className="khung-noi-dung">{loi ? <ThongBao loai="loi">{loi}</ThongBao> : <DangTai />}</div>;

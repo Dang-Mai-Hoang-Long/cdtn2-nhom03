@@ -107,11 +107,11 @@ export default function BieuMauYeuCau({ yeuCauCu = null }) {
       if (cheDoSua) {
         await suaYeuCau(yeuCauCu.id, duLieuGui);
         luuThongBao(KHOA_THONG_BAO_CHI_TIET_TIN, 'Chỉnh sửa tin thành công');
-        chuyenDenManHinh('05', { id: yeuCauCu.id });
+        chuyenDenManHinh('05', { id: yeuCauCu.id }, true);
       } else {
         await taoYeuCau(duLieuGui);
         luuThongBao('thongBaoTinCuaToi', 'Đăng tin thành công');
-        chuyenDenManHinh('03');
+        chuyenDenManHinh('03', undefined, true);
       }
     } catch (loi) {
       const cacLoi = gamLoiVaoOThieu(layLoiTheoTruong(loi), cacO);

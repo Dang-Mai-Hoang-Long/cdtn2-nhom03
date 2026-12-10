@@ -472,6 +472,14 @@ section.khung-noi-dung.khung-tai-khoan {
 .nut:active:not(:disabled) {
   transform: translateY(1px) scale(0.985);
 }
+.thanh-quay-lai {
+  margin-bottom: 16px;
+}
+.nut-quay-lai {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
+}
 
 /* ---------- Biểu mẫu ---------- */
 .truong-nhap {

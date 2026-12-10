@@ -4,6 +4,7 @@ import { layDuongDanManHinh } from '../../navigation/screenRoutes.js';
 import { layDanhSachYeuCauCuaToi } from '../../api/requestApi.js';
 import { layThongDiepLoi } from '../../api/httpClient.js';
 import { dinhDangThoiGian, dinhDangMaTin, NHAN_TRANG_THAI_YEU_CAU } from '../../utils/dinhDang.js';
+import { useTrangThaiLuu } from '../../utils/trangThaiLuu.js';
 
 const CAC_BO_LOC = [
   { giaTri: '', nhan: 'Tất cả' },
@@ -19,8 +20,8 @@ function trangChiTietCuaTin(tin) {
 
 // US07: danh sách tin do chính khách hàng đăng, lọc theo trạng thái.
 export default function TrangTinCuaToi() {
-  const [boLoc, datBoLoc] = useState('');
-  const [trang, datTrang] = useState(1);
+  const [boLoc, datBoLoc] = useTrangThaiLuu('loc.tinCuaToi.trangThai', '');
+  const [trang, datTrang] = useTrangThaiLuu('loc.tinCuaToi.trang', 1);
   const [ketQua, datKetQua] = useState(null);
   const [soLuongTheoTrangThai, datSoLuongTheoTrangThai] = useState({});
   const [loi, datLoi] = useState('');
