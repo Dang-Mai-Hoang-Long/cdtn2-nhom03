@@ -53,6 +53,17 @@ async function laKyThuatVienDuocChon(yeuCau, kyThuatVienId) {
   return rows[0]?.technician_id === kyThuatVienId;
 }
 
+// Kỹ thuật viên đã được chọn cho tin (chỉ chủ tin xem), kèm số điện thoại để liên hệ sau khi chấp nhận đề xuất.
+async function layThongTinKyThuatVienDuocChon(yeuCau) {
+  if (!yeuCau.selectedProposalId) return null;
+  const { rows } = await truyVan('SELECT technician_id FROM proposal WHERE id = $1', [yeuCau.selectedProposalId]);
+  const maKyThuatVien = rows[0]?.technician_id;
+  if (!maKyThuatVien) return null;
+  const kyThuatVien = await khoNguoiDung.timTheoId(maKyThuatVien);
+  if (!kyThuatVien) return null;
+  return { id: kyThuatVien.id, fullName: kyThuatVien.fullName, phone: kyThuatVien.phone };
+}
+
 // US08 (khách hàng, BR03) và US12 (kỹ thuật viên, BR04 + BR15).
 async function layChiTietYeuCau(nguoiDung, id) {
   const yeuCau = await layYeuCauHoacBaoLoi(id);
@@ -66,13 +77,14 @@ async function layChiTietYeuCau(nguoiDung, id) {
 
   if (nguoiDung.role === VAI_TRO.KHACH_HANG) {
     kiemTraChuTin(yeuCau, nguoiDung);
-    return { ...yeuCau, customer: { id: khachHang.id, fullName: khachHang.fullName, phone: khachHang.phone }, hasReviewed, receivedReview };
+    const selectedTechnician = await layThongTinKyThuatVienDuocChon(yeuCau);
+    return { ...yeuCau, customer: { id: khachHang.id, fullName: khachHang.fullName, phone: khachHang.phone }, selectedTechnician, hasReviewed, receivedReview };
   }
 
   // Kỹ thuật viên xem được tin ở mọi trạng thái (theo tiêu chí chấp nhận US12),
   // nhưng chỉ gửi đề xuất được khi tin đang Chờ đề xuất.
   const { rows } = await truyVan(
-    `SELECT id, status FROM proposal WHERE request_id = $1 AND technician_id = $2 ORDER BY created_at DESC, id DESC LIMIT 1`,
+    `SELECT id, status, price, description, estimated_duration FROM proposal WHERE request_id = $1 AND technician_id = $2 ORDER BY created_at DESC, id DESC LIMIT 1`,
     [yeuCau.id, nguoiDung.id],
   );
   const deXuatCuaToi = rows[0] ?? null;
@@ -87,6 +99,9 @@ async function layChiTietYeuCau(nguoiDung, id) {
     hasProposed,
     myProposalId: deXuatCuaToi?.id ?? null,
     myProposalStatus: deXuatCuaToi?.status ?? null,
+    myProposal: deXuatCuaToi
+      ? { id: deXuatCuaToi.id, status: deXuatCuaToi.status, price: deXuatCuaToi.price, description: deXuatCuaToi.description, estimatedDuration: deXuatCuaToi.estimated_duration }
+      : null,
     canPropose: yeuCau.status === TRANG_THAI_YEU_CAU.CHO_DE_XUAT && !hasProposed,
     hasReviewed,
     receivedReview,
