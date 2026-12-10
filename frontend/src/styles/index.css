@@ -822,7 +822,8 @@ button.nut-loc.dang-duoc-chon {
   display: grid;
   gap: 4px;
 }
-.dau-the-de-xuat span {
+/* Loại nhãn trạng thái ra: nếu không, màu xám mờ này đè lên màu chữ của nhãn (nhãn nền tối bị chữ xám khó đọc). */
+.dau-the-de-xuat span:not(.nhan-trang-thai) {
   color: var(--p-muted);
   font-size: 14px;
 }
