@@ -14,10 +14,6 @@ const CAC_BO_LOC = [
   { giaTri: 'CLOSED', nhan: 'Đã đóng' },
 ];
 
-function trangChiTietCuaTin(tin) {
-  return ['SELECTED', 'COMPLETED'].includes(tin.status) ? '07' : '05';
-}
-
 // US07: danh sách tin do chính khách hàng đăng, lọc theo trạng thái.
 export default function TrangTinCuaToi() {
   const [boLoc, datBoLoc] = useTrangThaiLuu('loc.tinCuaToi.trangThai', '');
@@ -68,7 +64,7 @@ export default function TrangTinCuaToi() {
         <span>{dinhDangThoiGian(tin.createdAt)}</span>
         <span>{tin.proposalCount} đề xuất</span>
         <span><NhanTrangThaiYeuCau trangThai={tin.status} /></span>
-        <a className="lien-ket-van-ban" href={layDuongDanManHinh(trangChiTietCuaTin(tin), { id: tin.id })}>Xem chi tiết</a>
+        <a className="lien-ket-van-ban" href={layDuongDanManHinh('05', { id: tin.id })}>Xem chi tiết</a>
       </article>)}
       <div className="chan-danh-sach"><span>Hiển thị {ketQua.danhSach.length}/{ketQua.phanTrang.totalElements} tin của bạn</span><span>Trang {ketQua.phanTrang.page} / {Math.max(ketQua.phanTrang.totalPages, 1)}</span></div>
     </div>}

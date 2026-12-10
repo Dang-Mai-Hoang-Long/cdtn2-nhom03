@@ -1,5 +1,5 @@
 import React from 'react';
-import { layDuongDanManHinh, manHinhTheoMucMenu, MAN_HINH_CHINH_THEO_VAI_TRO, chuyenDenManHinh, NHOM_MOI_VAI_TRO, MUC_DIEU_HUONG_THEO_VAI_TRO } from '../navigation/screenRoutes.js';
+import { layDuongDanManHinh, manHinhTheoMucMenu, MAN_HINH_CHINH_THEO_VAI_TRO, chuyenDenManHinh, NHOM_MOI_VAI_TRO, MUC_DIEU_HUONG_THEO_VAI_TRO, duongDanQuayLai } from '../navigation/screenRoutes.js';
 import { dangXuat } from '../api/authApi.js';
 import { xoaPhienDangNhap } from '../api/phienDangNhap.js';
 import { NHAN_VAI_TRO } from '../utils/dinhDang.js';
@@ -48,8 +48,11 @@ export function KhungUngDung({ manHinh, phien, children }) {
   const laTabGoc = ['01', '02', '03', '04', '09', '12', '15', '16'].includes(maManHinh)
     || (maManHinh === '13' && duongDanHienTai === 'technician/work/chon');
   const hienNutQuayLai = Boolean(phien) && Boolean(manHinh) && !laTabGoc;
+  // Về trang cha theo vệt điều hướng (không dùng history.back để tránh nhảy sang trang "anh em").
+  // Dùng replace để lịch sử trình duyệt không phình ra; thiếu vệt (vào thẳng/tải lại) thì về trang chính.
   const quayLaiTrangTruoc = () => {
-    if (window.history.length > 1) window.history.back();
+    const dich = duongDanQuayLai();
+    if (dich) window.location.replace(dich);
     else chuyenDenManHinh(trangChinh);
   };
 
