@@ -102,7 +102,8 @@ export default function TrangDeXuatCuaToi() {
           <div><strong>{dinhDangMaTin(deXuat.request.id)} · {deXuat.request.title}</strong><span>{deXuat.request.category} · {deXuat.request.location} · Gửi lúc {dinhDangThoiGian(deXuat.createdAt)}</span></div>
           <strong className="chi-phi-de-xuat">{dinhDangTien(deXuat.price)}</strong>
         </div>
-        <p>{deXuat.description}{deXuat.estimatedDuration && ` (dự kiến ${deXuat.estimatedDuration})`}</p>
+        <p>{deXuat.description}</p>
+        {deXuat.estimatedDuration && <p>Thời gian hoàn thành: dự kiến {deXuat.estimatedDuration}</p>}
         <div className="can-deu-hai-ben">
           <div className="cum-trang-thai-tin">
             <NhanTrangThai sacThai={deXuat.status === 'ACCEPTED' ? 'nhan-dam' : ''}>{NHAN_TRANG_THAI_DE_XUAT[deXuat.status]}</NhanTrangThai>
