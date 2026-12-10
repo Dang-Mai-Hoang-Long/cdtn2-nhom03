@@ -58,6 +58,7 @@ export default function TrangTheoDoiYeuCau({ thamSo }) {
           <div className="luoi-truong-nhap cach-tren">
             <div><span className="nhan-mo-ta">Chi phí đề xuất</span><strong>{dinhDangTien(deXuatDuocChon.price)}</strong></div>
             <div><span className="nhan-mo-ta">Thời gian dự kiến</span><strong>{deXuatDuocChon.estimatedDuration || '—'}</strong></div>
+            <div><span className="nhan-mo-ta">Số điện thoại</span><strong>{yeuCau.selectedTechnician?.phone ?? '—'}</strong></div>
             <div className="truong-nhap-rong"><span className="nhan-mo-ta">Phạm vi công việc</span><p>{deXuatDuocChon.description}</p></div>
           </div>
           {yeuCau.status === 'SELECTED' && <Nut onClick={xuLyXacNhan} disabled={dangGui}>{dangGui ? 'Đang xác nhận…' : 'Xác nhận hoàn thành'}</Nut>}

@@ -32,7 +32,7 @@ export default function TrangSuaDeXuat({ thamSo }) {
     } catch {
       // Bỏ qua.
     }
-    chuyenDenManHinh('12');
+    chuyenDenManHinh('12', undefined, true);
   }
 
   if (!deXuat) {

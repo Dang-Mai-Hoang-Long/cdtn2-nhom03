@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { TieuDeTrang, KhungNoiDung, Nut, NhanTrangThai, ThongBao, DangTai, PhanTrang } from '../../components/Ui.jsx';
+import { TieuDeTrang, KhungNoiDung, Nut, NhanTrangThai, NhanTrangThaiYeuCau, ThongBao, DangTai, PhanTrang } from '../../components/Ui.jsx';
 import { layDanhSachDeXuatCuaToi, rutDeXuat } from '../../api/proposalApi.js';
 import { layDuongDanManHinh } from '../../navigation/screenRoutes.js';
 import { layThongDiepLoi } from '../../api/httpClient.js';
-import { dinhDangThoiGian, dinhDangMaTin, dinhDangTien, NHAN_TRANG_THAI_DE_XUAT, NHAN_TRANG_THAI_YEU_CAU } from '../../utils/dinhDang.js';
+import { dinhDangThoiGian, dinhDangMaTin, dinhDangTien, NHAN_TRANG_THAI_DE_XUAT } from '../../utils/dinhDang.js';
+import { useTrangThaiLuu } from '../../utils/trangThaiLuu.js';
 
 export const KHOA_THONG_BAO_DE_XUAT_CUA_TOI = 'thongBaoDeXuatCuaToi';
 
@@ -43,8 +44,8 @@ function docThongBaoThanhCong() {
 // Màn hình 12: kỹ thuật viên xem các đề xuất mình đã gửi (BR: chỉ quản lý đề xuất của mình).
 // US22: sửa khi đề xuất còn chờ và tin còn nhận đề xuất. US23: rút khi đề xuất chưa được chấp nhận.
 export default function TrangDeXuatCuaToi() {
-  const [boLoc, datBoLoc] = useState('');
-  const [trang, datTrang] = useState(1);
+  const [boLoc, datBoLoc] = useTrangThaiLuu('loc.deXuatCuaToi.trangThai', '');
+  const [trang, datTrang] = useTrangThaiLuu('loc.deXuatCuaToi.trang', 1);
   const [ketQua, datKetQua] = useState(null);
   const [soLuongTheoTrangThai, datSoLuongTheoTrangThai] = useState({});
   const [loi, datLoi] = useState('');
@@ -101,10 +102,15 @@ export default function TrangDeXuatCuaToi() {
           <div><strong>{dinhDangMaTin(deXuat.request.id)} · {deXuat.request.title}</strong><span>{deXuat.request.category} · {deXuat.request.location} · Gửi lúc {dinhDangThoiGian(deXuat.createdAt)}</span></div>
           <strong className="chi-phi-de-xuat">{dinhDangTien(deXuat.price)}</strong>
         </div>
-        <p>{deXuat.description}{deXuat.estimatedDuration && ` (dự kiến ${deXuat.estimatedDuration})`}</p>
+        <p>{deXuat.description}</p>
+        {deXuat.estimatedDuration && <p>Thời gian hoàn thành: dự kiến {deXuat.estimatedDuration}</p>}
         <div className="can-deu-hai-ben">
-          <NhanTrangThai sacThai={deXuat.status === 'ACCEPTED' ? 'nhan-dam' : ''}>{NHAN_TRANG_THAI_DE_XUAT[deXuat.status]}</NhanTrangThai>
-          <span>{ghiChuDeXuat(deXuat)} Tin: {NHAN_TRANG_THAI_YEU_CAU[deXuat.request.status]}.</span>
+          <div className="cum-trang-thai-tin">
+            <NhanTrangThai sacThai={deXuat.status === 'ACCEPTED' ? 'nhan-dam' : ''}>{NHAN_TRANG_THAI_DE_XUAT[deXuat.status]}</NhanTrangThai>
+            <span>Tin sửa chữa:</span>
+            <NhanTrangThaiYeuCau trangThai={deXuat.request.status} />
+          </div>
+          <span>{ghiChuDeXuat(deXuat)}</span>
         </div>
         <div className="hang-nut">
           <a className="nut" href={layDuongDanManHinh(manHinhXemTin, { id: deXuat.request.id })}>Xem công việc</a>

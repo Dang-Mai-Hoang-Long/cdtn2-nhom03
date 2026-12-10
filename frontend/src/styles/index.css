@@ -472,6 +472,21 @@ section.khung-noi-dung.khung-tai-khoan {
 .nut:active:not(:disabled) {
   transform: translateY(1px) scale(0.985);
 }
+/* Canh thanh "Quay lại" theo đúng cột nội dung (như div.khung-noi-dung) để nút nằm ngay trên tiêu đề. */
+.thanh-quay-lai {
+  width: min(1280px, calc(100% - 2 * var(--gut)));
+  margin: 0 auto;
+  padding-top: 48px;
+}
+/* Trang ngay sau thanh quay lại bỏ bớt khoảng đệm trên để nút sát tiêu đề. */
+.thanh-quay-lai + .khung-noi-dung {
+  padding-top: 12px;
+}
+.nut-quay-lai {
+  height: 36px;
+  padding: 0 16px;
+  font-size: 14px;
+}
 
 /* ---------- Biểu mẫu ---------- */
 .truong-nhap {
@@ -807,7 +822,8 @@ button.nut-loc.dang-duoc-chon {
   display: grid;
   gap: 4px;
 }
-.dau-the-de-xuat span {
+/* Loại nhãn trạng thái ra: nếu không, màu xám mờ này đè lên màu chữ của nhãn (nhãn nền tối bị chữ xám khó đọc). */
+.dau-the-de-xuat span:not(.nhan-trang-thai) {
   color: var(--p-muted);
   font-size: 14px;
 }
@@ -945,13 +961,30 @@ button.nut-loc.dang-duoc-chon {
   font-weight: 400;
   letter-spacing: 0;
 }
-/* Mô tả dài chỉ hiện vài dòng trong danh sách; toàn văn nằm ở trang chi tiết. */
+/* Mô tả dài chỉ hiện vài dòng trong danh sách (cắt bằng "…"); toàn văn nằm ở trang chi tiết.
+   pre-line giữ các dấu xuống dòng người dùng đã gõ trong ô "Nội dung phạm vi thực hiện". */
 .de-xuat-cua-toi > p {
   max-width: 78ch;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+/* Hiện nguyên văn kèm xuống dòng (trang chi tiết đề xuất). */
+.noi-dung-xuong-dong {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Cụm "Tin sửa chữa: <nhãn trạng thái>" cạnh nhãn trạng thái đề xuất, để trạng thái tin dễ thấy. */
+.cum-trang-thai-tin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--p-muted);
 }
 /* Khung lọc nền đá, không viền. */
 section.khung-noi-dung.khung-bo-loc {

@@ -4,11 +4,12 @@ import { layDuongDanManHinh } from '../../navigation/screenRoutes.js';
 import { layDanhSachYeuCauDangCho } from '../../api/requestApi.js';
 import { layThongDiepLoi } from '../../api/httpClient.js';
 import { dinhDangThoiGian, dinhDangMaTin, CAC_LOAI_DICH_VU } from '../../utils/dinhDang.js';
+import { useTrangThaiLuu } from '../../utils/trangThaiLuu.js';
 
 // US10: kỹ thuật viên xem các tin đang Chờ đề xuất (BR04), lọc theo loại dịch vụ và khu vực.
 export default function TrangTimYeuCau() {
-  const [boLoc, datBoLoc] = useState({ category: '', location: '' });
-  const [trang, datTrang] = useState(1);
+  const [boLoc, datBoLoc] = useTrangThaiLuu('loc.timViec.boLoc', { category: '', location: '' });
+  const [trang, datTrang] = useTrangThaiLuu('loc.timViec.trang', 1);
   const [ketQua, datKetQua] = useState(null);
   const [loi, datLoi] = useState('');
   const [phienBanBieuMau, datPhienBanBieuMau] = useState(0);
@@ -41,8 +42,8 @@ export default function TrangTimYeuCau() {
     <div className="bo-cuc-tim-kiem">
       <KhungNoiDung tieuDe="Tìm và lọc tin" className="khung-bo-loc">
         <form key={phienBanBieuMau} onSubmit={xuLyTimKiem}>
-          <TruongNhap nhan="Loại dịch vụ" ten="category" loaiTruong="select" giaTri="" cacLuaChon={[{ giaTri: '', nhan: 'Tất cả dịch vụ' }, ...CAC_LOAI_DICH_VU]} />
-          <TruongNhap nhan="Khu vực" ten="location" placeholder="Ví dụ: Bình Thạnh" />
+          <TruongNhap nhan="Loại dịch vụ" ten="category" loaiTruong="select" giaTri={boLoc.category} cacLuaChon={[{ giaTri: '', nhan: 'Tất cả dịch vụ' }, ...CAC_LOAI_DICH_VU]} />
+          <TruongNhap nhan="Khu vực" ten="location" giaTri={boLoc.location} placeholder="Ví dụ: Bình Thạnh" />
           <Nut loaiNut="submit">Tìm kiếm</Nut>
           <Nut laNutPhu onClick={datLai}>Đặt lại</Nut>
         </form>

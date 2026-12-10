@@ -49,8 +49,15 @@ export function layDuongDanManHinh(maManHinh, thamSo = {}) {
   return `#/${duongDan}`;
 }
 
-export function chuyenDenManHinh(maManHinh, thamSo) {
-  window.location.hash = layDuongDanManHinh(maManHinh, thamSo);
+// thay = true: thay thế mục lịch sử hiện tại thay vì thêm mới, dùng sau khi gửi biểu mẫu
+// để nút "Quay lại" không mở lại trang vừa gửi. location.replace vẫn kích hoạt hashchange.
+export function chuyenDenManHinh(maManHinh, thamSo, thay = false) {
+  const duongDan = layDuongDanManHinh(maManHinh, thamSo);
+  if (thay && window.location.hash !== duongDan) {
+    window.location.replace(duongDan);
+  } else {
+    window.location.hash = duongDan;
+  }
 }
 
 function soKhopDuongDan(mau, duongDan) {
@@ -72,4 +79,70 @@ export function timManHinhTheoDuongDan(duongDan) {
     if (thamSo) return { manHinh, thamSo };
   }
   return null;
+}
+
+// ----- Vệt điều hướng cho nút "Quay lại" -----
+// Nút Quay lại không dùng window.history.back() (nó lần theo lịch sử trình duyệt nên dễ nhảy sang
+// trang "anh em" đã xem trước đó). Thay vào đó ta giữ một vệt các trang theo độ sâu: khi mở một
+// trang mới, bỏ mọi mục có độ sâu >= độ sâu trang mới rồi đẩy trang mới vào. Nhờ vậy các trang cùng
+// cấp (ví dụ hai đề xuất) thay thế nhau, và Quay lại luôn về đúng trang cha (danh sách).
+const DO_SAU_CO_BAN = {
+  '01': 0, '02': 0, '03': 0, '04': 0, '09': 0, '12': 0, '15': 0, '16': 0,
+  '05': 1, '10': 1, '13': 1,
+  '06': 2, '07': 2, '11': 2, '14': 2, '17': 2, '18': 2,
+  '08': 3,
+  '19': 99, // hồ sơ người dùng: luôn chồng lên trên, Quay lại về đúng nơi vừa rời đi.
+};
+
+function doSauCuaDuongDan(duongDan) {
+  const ketQua = timManHinhTheoDuongDan(duongDan);
+  if (!ketQua) return 0;
+  // Màn 13 có hai dạng: danh sách công việc (id = "chon", độ sâu 0) và chi tiết công việc (độ sâu 1).
+  if (ketQua.manHinh.maManHinh === '13') return ketQua.thamSo.id === 'chon' ? 0 : 1;
+  return DO_SAU_CO_BAN[ketQua.manHinh.maManHinh] ?? 0;
+}
+
+const KHOA_VET_DUONG_DAN = 'loc.vetDuongDan';
+
+function docVetDuongDan() {
+  try {
+    const duLieu = JSON.parse(sessionStorage.getItem(KHOA_VET_DUONG_DAN));
+    return Array.isArray(duLieu) ? duLieu : [];
+  } catch {
+    return [];
+  }
+}
+
+function luuVetDuongDan(vet) {
+  try {
+    sessionStorage.setItem(KHOA_VET_DUONG_DAN, JSON.stringify(vet));
+  } catch {
+    // sessionStorage có thể bị chặn; bỏ qua.
+  }
+}
+
+// Gọi mỗi khi hash đổi (và một lần lúc nạp) để cập nhật vệt điều hướng.
+export function capNhatVetDuongDan() {
+  const duongDanHienTai = window.location.hash || '';
+  const ketQua = timManHinhTheoDuongDan(duongDanHienTai);
+  // Bỏ qua trang đăng nhập/đăng ký: không thuộc luồng điều hướng trong ứng dụng, và để vệt đã xóa
+  // lúc đăng xuất không bị ghi lại.
+  if (!ketQua || ketQua.manHinh.maManHinh === '01' || ketQua.manHinh.maManHinh === '02') return;
+  const vet = docVetDuongDan();
+  if (vet[vet.length - 1] === duongDanHienTai) return;
+  const doSauMoi = doSauCuaDuongDan(duongDanHienTai);
+  while (vet.length && doSauCuaDuongDan(vet[vet.length - 1]) >= doSauMoi) vet.pop();
+  vet.push(duongDanHienTai);
+  luuVetDuongDan(vet);
+}
+
+// Đường dẫn trang cha để Quay lại; null nếu không có (vào thẳng trang sâu hoặc tải lại).
+export function duongDanQuayLai() {
+  const vet = docVetDuongDan();
+  return vet.length >= 2 ? vet[vet.length - 2] : null;
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('hashchange', capNhatVetDuongDan);
+  capNhatVetDuongDan();
 }

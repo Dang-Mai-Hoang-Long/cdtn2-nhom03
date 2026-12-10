@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { TieuDeTrang, KhungNoiDung, Nut, ThongBao, DangTai, TomTatYeuCau, NhanTrangThaiYeuCau } from '../../components/Ui.jsx';
+import { TieuDeTrang, KhungNoiDung, Nut, NhanTrangThai, ThongBao, DangTai, TomTatYeuCau, NhanTrangThaiYeuCau } from '../../components/Ui.jsx';
 import { layChiTietYeuCau } from '../../api/requestApi.js';
+import { rutDeXuat } from '../../api/proposalApi.js';
 import { layThongDiepLoi } from '../../api/httpClient.js';
-import { dinhDangThoiGian, dinhDangMaTin } from '../../utils/dinhDang.js';
+import { dinhDangThoiGian, dinhDangMaTin, dinhDangTien, NHAN_TRANG_THAI_DE_XUAT } from '../../utils/dinhDang.js';
 
 export const KHOA_THONG_BAO_GUI_DE_XUAT = 'thongBaoGuiDeXuat';
 
@@ -26,23 +27,70 @@ function TrangThaiDeXuatCuaToi({ yeuCau }) {
   return <ThongBao>Tin không còn ở trạng thái nhận đề xuất.</ThongBao>;
 }
 
+// Đề xuất kỹ thuật viên đã gửi cho tin này (kể cả đã rút, để tra cứu); còn chờ thì sửa (US22) hoặc rút (US23) được.
+function KhoiDeXuatDaGui({ yeuCau, dangRut, onRut }) {
+  const deXuat = yeuCau.myProposal;
+  if (!deXuat) return null;
+  const choSua = deXuat.status === 'PENDING' && yeuCau.status === 'WAITING_PROPOSAL';
+  const sacThaiNhan = deXuat.status === 'ACCEPTED' ? 'nhan-dam' : deXuat.status === 'WITHDRAWN' ? 'nhan-nhat' : '';
+  return <KhungNoiDung tieuDe="Đề xuất của bạn">
+    <div className="dau-the-de-xuat">
+      <NhanTrangThai sacThai={sacThaiNhan}>{NHAN_TRANG_THAI_DE_XUAT[deXuat.status] ?? deXuat.status}</NhanTrangThai>
+      <strong className="chi-phi-de-xuat">{dinhDangTien(deXuat.price)}</strong>
+    </div>
+    <div className="luoi-truong-nhap cach-tren">
+      <div className="truong-nhap-rong"><span className="nhan-mo-ta">Phạm vi công việc</span><p className="noi-dung-xuong-dong">{deXuat.description}</p></div>
+      {deXuat.estimatedDuration && <div className="truong-nhap-rong"><span className="nhan-mo-ta">Thời gian dự kiến</span><strong>{deXuat.estimatedDuration}</strong></div>}
+    </div>
+    {deXuat.status === 'PENDING' && <div className="hang-nut">
+      {choSua && <Nut maManHinhDich="18" thamSoDich={{ id: deXuat.id }} laNutPhu>Sửa đề xuất</Nut>}
+      <Nut laNutPhu disabled={dangRut} onClick={onRut}>{dangRut ? 'Đang rút…' : 'Rút đề xuất'}</Nut>
+    </div>}
+  </KhungNoiDung>;
+}
+
 // US12: kỹ thuật viên xem chi tiết tin; chỉ gửi đề xuất được khi tin đang Chờ đề xuất (BR04).
 export default function TrangChiTietTinKyThuatVien({ thamSo }) {
   const [yeuCau, datYeuCau] = useState(null);
   const [loi, datLoi] = useState('');
-  const [thongBaoThanhCong] = useState(docThongBaoGuiDeXuat);
+  const [thongBaoThanhCong, datThongBaoThanhCong] = useState(docThongBaoGuiDeXuat);
+  const [lanTai, datLanTai] = useState(0);
+  const [dangRut, datDangRut] = useState(false);
 
   useEffect(() => {
-    layChiTietYeuCau(thamSo.id).then(datYeuCau).catch((loiGoi) => datLoi(layThongDiepLoi(loiGoi)));
-  }, [thamSo.id]);
+    let daHuy = false;
+    datYeuCau(null);
+    layChiTietYeuCau(thamSo.id).then((duLieu) => !daHuy && datYeuCau(duLieu)).catch((loiGoi) => !daHuy && datLoi(layThongDiepLoi(loiGoi)));
+    return () => { daHuy = true; };
+  }, [thamSo.id, lanTai]);
+
+  async function xuLyRut() {
+    if (!yeuCau?.myProposalId) return;
+    const dongY = window.confirm(`Rút đề xuất ${dinhDangTien(yeuCau.myProposal.price)} cho tin ${dinhDangMaTin(yeuCau.id)}?\nKhách hàng sẽ không còn chọn được đề xuất này và bạn không thể khôi phục.`);
+    if (!dongY) return;
+    datDangRut(true);
+    datLoi('');
+    try {
+      await rutDeXuat(yeuCau.myProposalId);
+      datThongBaoThanhCong('Rút đề xuất thành công');
+      datLanTai((so) => so + 1);
+    } catch (loiGoi) {
+      datLoi(layThongDiepLoi(loiGoi));
+    }
+    datDangRut(false);
+  }
 
   if (!yeuCau) return <div className="khung-noi-dung">{loi ? <><ThongBao loai="loi">{loi}</ThongBao><Nut maManHinhDich="09" laNutPhu>Quay lại tìm việc</Nut></> : <DangTai />}</div>;
 
   return <div className="khung-noi-dung">
     <TieuDeTrang tieuDe={yeuCau.title} phuDe={`${dinhDangMaTin(yeuCau.id)} · Đăng lúc ${dinhDangThoiGian(yeuCau.createdAt)}`} hanhDong={<NhanTrangThaiYeuCau trangThai={yeuCau.status} />} />
     <ThongBao loai="thanh-cong">{thongBaoThanhCong}</ThongBao>
+    <ThongBao loai="loi">{loi}</ThongBao>
     <div className="hai-cot">
-      <KhungNoiDung tieuDe="Chi tiết tin"><TomTatYeuCau yeuCau={yeuCau} /></KhungNoiDung>
+      <div className="cot-noi-dung">
+        <KhungNoiDung tieuDe="Chi tiết tin"><TomTatYeuCau yeuCau={yeuCau} /></KhungNoiDung>
+        <KhoiDeXuatDaGui yeuCau={yeuCau} dangRut={dangRut} onRut={xuLyRut} />
+      </div>
       <div className="cot-noi-dung">
         <KhungNoiDung tieuDe="Bạn có thể thực hiện?">
           <div className="luoi-truong-nhap">

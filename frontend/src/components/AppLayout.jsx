@@ -1,5 +1,5 @@
 import React from 'react';
-import { layDuongDanManHinh, manHinhTheoMucMenu, MAN_HINH_CHINH_THEO_VAI_TRO, chuyenDenManHinh, NHOM_MOI_VAI_TRO, MUC_DIEU_HUONG_THEO_VAI_TRO } from '../navigation/screenRoutes.js';
+import { layDuongDanManHinh, manHinhTheoMucMenu, MAN_HINH_CHINH_THEO_VAI_TRO, chuyenDenManHinh, NHOM_MOI_VAI_TRO, MUC_DIEU_HUONG_THEO_VAI_TRO, duongDanQuayLai } from '../navigation/screenRoutes.js';
 import { dangXuat } from '../api/authApi.js';
 import { xoaPhienDangNhap } from '../api/phienDangNhap.js';
 import { NHAN_VAI_TRO } from '../utils/dinhDang.js';
@@ -18,6 +18,12 @@ async function xuLyDangXuat() {
     // Phiên phía trình duyệt vẫn được xóa bên dưới.
   }
   xoaPhienDangNhap();
+  // Xóa bộ lọc đã lưu để tài khoản sau đăng nhập trên cùng tab không thừa hưởng bộ lọc của người trước.
+  try {
+    Object.keys(sessionStorage).filter((khoa) => khoa.startsWith('loc.')).forEach((khoa) => sessionStorage.removeItem(khoa));
+  } catch {
+    // sessionStorage có thể bị chặn; bỏ qua.
+  }
   chuyenDenManHinh('01');
 }
 
@@ -36,6 +42,19 @@ export function KhungUngDung({ manHinh, phien, children }) {
     : (manHinh?.mucDieuHuong ?? []);
   const duongDanTaiKhoan = phien ? layDuongDanManHinh('19', { id: phien.user.id }) : '';
   const dangXemTaiKhoanCuaToi = maManHinh === '19' && window.location.hash === duongDanTaiKhoan;
+
+  // Nút "Quay lại" hiện trên mọi trang con, trừ trang đăng nhập/đăng ký và các tab điều hướng gốc của mỗi vai trò.
+  const duongDanHienTai = window.location.hash.replace(/^#\/?/, '').replace(/\/$/, '');
+  const laTabGoc = ['01', '02', '03', '04', '09', '12', '15', '16'].includes(maManHinh)
+    || (maManHinh === '13' && duongDanHienTai === 'technician/work/chon');
+  const hienNutQuayLai = Boolean(phien) && Boolean(manHinh) && !laTabGoc;
+  // Về trang cha theo vệt điều hướng (không dùng history.back để tránh nhảy sang trang "anh em").
+  // Dùng replace để lịch sử trình duyệt không phình ra; thiếu vệt (vào thẳng/tải lại) thì về trang chính.
+  const quayLaiTrangTruoc = () => {
+    const dich = duongDanQuayLai();
+    if (dich) window.location.replace(dich);
+    else chuyenDenManHinh(trangChinh);
+  };
 
   return <div className="khung-ung-dung">
     <header className="dau-trang">
@@ -58,6 +77,9 @@ export function KhungUngDung({ manHinh, phien, children }) {
         <button className="nut nut-phu nut-dang-xuat" type="button" onClick={xuLyDangXuat}>Đăng xuất</button>
       </div>}
     </header>
-    <main>{children}</main>
+    <main>
+      {hienNutQuayLai && <div className="thanh-quay-lai"><button type="button" className="nut nut-phu nut-quay-lai" onClick={quayLaiTrangTruoc}>← Quay lại</button></div>}
+      {children}
+    </main>
   </div>;
 }
